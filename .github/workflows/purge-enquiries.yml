@@ -42,5 +42,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Apply database migrations
+        run: pnpm run migrate:production
+
       - name: Delete enquiries older than 30 days
         run: pnpm run enquiries:purge -- --apply
