@@ -74,7 +74,7 @@ Public routes include `/`, `/products`, `/kitchen-hardware`, `/cart`, `/contact`
 - Contact details are saved only when the visitor gives consent. WhatsApp opens a draft for the visitor to check and send.
 - Saved enquiries, their review status, and admin-added product records use SQL. Shared production use therefore needs a persistent hosted PostgreSQL service; local PGlite data is not shared or persistent production storage.
 - Product image uploads need a persistent hosted image-storage provider in production. Store image references in the database, not image file bodies.
-- Enquiries are retained for 30 days. The `enquiries:purge` job has a safe dry-run by default; the scheduled GitHub Actions workflow needs the hosted database URL configured as a repository secret before automatic cleanup is active.
+- Enquiries are retained for 30 days. The `enquiries:purge` job has a safe dry-run by default; the scheduled GitHub Actions workflow needs the hosted database URL configured as a repository secret before automatic cleanup is active. If it is unset, the workflow reports a warning and skips cleanup.
 
 ## Checks
 

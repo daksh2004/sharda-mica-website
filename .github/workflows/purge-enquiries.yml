@@ -19,28 +19,36 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
+      - name: Check database secret is configured
+        id: database
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::warning::Add DATABASE_URL as a GitHub Actions secret to enable enquiry cleanup; skipping this run."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Check out repository
+        if: steps.database.outputs.configured == 'true'
         uses: actions/checkout@v4
 
       - name: Set up Node.js
+        if: steps.database.outputs.configured == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22.22.0
 
       - name: Set up pnpm
+        if: steps.database.outputs.configured == 'true'
         uses: pnpm/action-setup@v4
         with:
           run_install: false
 
-      - name: Check database secret is configured
-        run: |
-          if [ -z "$DATABASE_URL" ]; then
-            echo "::error::Add DATABASE_URL as a GitHub Actions secret before running this workflow."
-            exit 1
-          fi
-
       - name: Install dependencies
+        if: steps.database.outputs.configured == 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Delete enquiries older than 30 days
+        if: steps.database.outputs.configured == 'true'
         run: pnpm run enquiries:purge -- --apply
